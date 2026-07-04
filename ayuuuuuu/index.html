@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>formysweetestpretty</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600&family=Caveat:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sakura-light: #fce4ec;
+    --sakura-pink: #f48fb1;
+    --sakura-deep: #e91e8c;
+    --petal-white: #fff5f8;
+    --text-dark: #3d1f2e;
+    --text-mid: #7b4060;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Nunito',sans-serif; background:var(--petal-white); color:var(--text-dark); overflow-x:hidden; cursor:none; }
+
+  
+  #loader {
+    position:fixed; inset:0; z-index:999999;
+    background: linear-gradient(135deg,#fce4ec,#fdf0f5,#fff5f8);
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+  #loader.hide { opacity:0; visibility:hidden; }
+  .loader-name {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(2.5rem,10vw,5rem);
+    color:#8DA750; font-style:italic;
+    letter-spacing:6px; margin-bottom:20px;
+    animation: loader-pulse 1.5s ease-in-out infinite;
+  }
+  @keyframes loader-pulse { 0%,100%{opacity:0.4;transform:scale(0.97)} 50%{opacity:1;transform:scale(1.03)} }
+  .loader-petals { font-size:28px; letter-spacing:12px; animation: loader-pulse 1.5s ease-in-out infinite 0.3s; }
+  .loader-bar-wrap { width:160px; height:3px; background:rgba(233,30,140,0.2); border-radius:10px; margin-top:24px; overflow:hidden; }
+  .loader-bar { height:100%; background:#8DA750; border-radius:10px; animation: loadbar 2s ease forwards; }
+  @keyframes loadbar { 0%{width:0%} 100%{width:100%} }
+
+  
+  .aurora {
+    position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .aurora-blob {
+    position:absolute; border-radius:50%; filter:blur(80px); opacity:0.35;
+    animation: aurora-move 12s ease-in-out infinite;
+  }
+  .aurora-blob:nth-child(1) { width:60vw; height:60vw; background:#fce4ec; top:-10%; left:-10%; animation-delay:0s; }
+  .aurora-blob:nth-child(2) { width:50vw; height:50vw; background:#f8bbd0; top:30%; right:-10%; animation-delay:3s; }
+  .aurora-blob:nth-child(3) { width:55vw; height:55vw; background:#e1bee7; bottom:-10%; left:20%; animation-delay:6s; }
+  .aurora-blob:nth-child(4) { width:40vw; height:40vw; background:#ffd6e7; top:10%; right:20%; animation-delay:9s; }
+  @keyframes aurora-move {
+    0%,100% { transform:translate(0,0) scale(1); }
+    33%      { transform:translate(3vw,4vh) scale(1.08); }
+    66%      { transform:translate(-4vw,2vh) scale(0.95); }
+  }
+
+  .star { position:fixed; pointer-events:none; z-index:0; border-radius:50%; background:#fff; animation:twinkle linear infinite; }
+  @keyframes twinkle { 0%,100%{opacity:0.1;transform:scale(0.8)} 50%{opacity:0.9;transform:scale(1.2)} }
+
+  .lily-bg {
+    position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .lily-bg img {
+    position:absolute; top:50%; left:50%;
+    width:min(70vw,700px); height:auto;
+    transform:translate(-50%,-50%) rotate(-6deg);
+    opacity:0.09;
+    filter:grayscale(15%) blur(0.5px);
+    mix-blend-mode:multiply;
+    -webkit-mask-image: radial-gradient(circle at center, #000 55%, transparent 85%);
+    mask-image: radial-gradient(circle at center, #000 55%, transparent 85%);
+  }
+
+  .page-bg {
+    position:absolute; inset:0; z-index:0; pointer-events:none; overflow:hidden;
+  }
+  .page-bg img {
+    position:absolute; top:0; left:0;
+    width:100%; height:100%;
+    object-fit:cover;
+    opacity:0.4;
+    filter:grayscale(10%);
+    -webkit-mask-image: radial-gradient(circle at center, #000 45%, transparent 80%);
+    mask-image: radial-gradient(circle at center, #000 45%, transparent 80%);
+  }
+#page-lyrics .page-bg img {
+  opacity: 0.16;
+}
+  .name-bg {
+    position:fixed; inset:0; z-index:0; pointer-events:none;
+    display:flex; align-items:center; justify-content:center; overflow:hidden;
+  }
+  .name-bg-text {
+    font-family:'Playfair Display',serif;
+    font-size: clamp(80px,18vw,200px);
+    color: rgba(233,30,140,0.04);
+    font-style:italic; font-weight:600;
+    letter-spacing:20px; user-select:none;
+    animation: name-rotate 30s linear infinite;
+    white-space:nowrap;
+  }
+  @keyframes name-rotate { 0%{transform:rotate(-5deg) scale(1)} 50%{transform:rotate(5deg) scale(1.05)} 100%{transform:rotate(-5deg) scale(1)} }
+
+  .cursor { position:fixed; pointer-events:none; z-index:99999; font-size:20px; transform:translate(-50%,-50%); user-select:none; transition:transform 0.15s ease; }
+  .cursor.clicking { transform:translate(-50%,-50%) scale(1.4); }
+
+  .burst-heart { position:fixed; pointer-events:none; z-index:99998; animation:burst 0.8s ease forwards; user-select:none; }
+  @keyframes burst {
+    0%   { opacity:1; transform:translate(var(--tx),var(--ty)) scale(0.5); }
+    60%  { opacity:1; transform:translate(calc(var(--tx) + var(--dx)),calc(var(--ty) - 60px)) scale(1.2); }
+    100% { opacity:0; transform:translate(calc(var(--tx) + var(--dx2)),calc(var(--ty) - 120px)) scale(0.8); }
+  }
+
+  .sweep-overlay {
+    position:fixed; inset:0; z-index:9999; pointer-events:none;
+    background:linear-gradient(135deg,#fce4ec,#f48fb1);
+    clip-path: circle(0% at 50% 50%);
+    transition: clip-path 0.5s cubic-bezier(0.77,0,0.175,1);
+  }
+  .sweep-overlay.sweeping { clip-path: circle(150% at 50% 50%); }
+  .sweep-overlay.sweep-out { clip-path: circle(0% at 50% 50%); transition: clip-path 0.5s cubic-bezier(0.77,0,0.175,1) 0.1s; }
+
+  .petal-canvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0; overflow:hidden; }
+  .petal { position:absolute; top:-40px; opacity:0.7; animation:fall linear infinite; user-select:none; }
+  @keyframes fall {
+    0%   { transform:translateY(0) rotate(0deg) translateX(0); opacity:0.8; }
+    50%  { transform:translateY(50vh) rotate(180deg) translateX(30px); }
+    100% { transform:translateY(110vh) rotate(360deg) translateX(-20px); opacity:0; }
+  }
+
+  .page { display:none; min-height:100vh; position:relative; z-index:1; }
+  .page.active { display:flex; flex-direction:column; }
+
+  #page-landing { align-items:center; justify-content:center; text-align:center; min-height:100vh; }
+  .landing-inner { max-width:480px; padding:40px 20px; position:relative; z-index:2; }
+  .sakura-icon { font-size:64px; animation:float 3s ease-in-out infinite; display:block; margin-bottom:16px; cursor:none; }
+  @keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+  .landing-inner h1 { font-family:'Playfair Display',serif; font-size:clamp(2.2rem,7vw,3.2rem); color:var(--text-dark); line-height:1.15; margin-bottom:12px; }
+  .landing-inner h1 .name-span { color:var(--sakura-deep); font-style:italic; }
+  .landing-inner p { font-size:1.05rem; color:var(--text-mid); margin-bottom:20px; line-height:1.7; }
+  #typewriter-name { color:var(--sakura-deep); font-style:italic; }
+  .cursor-blink { animation:blink 0.7s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }
+
+  .easter-popup {
+    position:fixed; bottom:40px; left:50%; transform:translateX(-50%) translateY(30px);
+    background:rgba(255,255,255,0.92); backdrop-filter:blur(12px);
+    border:1.5px solid var(--sakura-pink); border-radius:20px;
+    padding:16px 28px; z-index:9998; text-align:center;
+    box-shadow:0 8px 32px rgba(233,30,140,0.2);
+    opacity:0; pointer-events:none;
+    transition: all 0.5s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .easter-popup.show { opacity:1; transform:translateX(-50%) translateY(0); pointer-events:all; }
+  .easter-popup p { font-family:'Caveat',cursive; font-size:1.2rem; color:var(--text-dark); }
+
+  .btn { display:inline-block; padding:14px 36px; border-radius:50px; border:none; cursor:none; font-family:'Nunito',sans-serif; font-size:1rem; font-weight:600; letter-spacing:0.5px; transition:all 0.3s ease; text-decoration:none; }
+  .btn-primary { background:linear-gradient(135deg,var(--sakura-pink),var(--sakura-deep)); color:#fff; box-shadow:0 6px 24px rgba(233,30,140,0.25); }
+  .btn-primary:hover { transform:translateY(-3px); box-shadow:0 10px 32px rgba(233,30,140,0.35); }
+  .btn-ghost { background:transparent; border:2px solid var(--sakura-pink); color:var(--sakura-deep); }
+  .btn-ghost:hover { background:var(--sakura-light); transform:translateY(-2px); }
+
+  .nav-dots { position:fixed; right:20px; top:50%; transform:translateY(-50%); z-index:100; display:flex; flex-direction:column; gap:10px; }
+  .nav-dot { width:10px; height:10px; border-radius:50%; background:var(--sakura-pink); opacity:0.4; cursor:none; transition:all 0.3s; }
+  .nav-dot.active { opacity:1; transform:scale(1.4); }
+
+  .section-title { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,5vw,2.6rem); color:var(--text-dark); text-align:center; margin-bottom:8px; }
+  .section-title span { color:var(--sakura-deep); font-style:italic; }
+  .section-sub { text-align:center; color:var(--text-mid); font-size:0.95rem; margin-bottom:40px; }
+  .page-header { padding:60px 20px 20px; text-align:center; position:relative; z-index:2; }
+  .page-emoji { font-size:40px; display:block; margin-bottom:12px; }
+
+  #page-lyrics { align-items:center; justify-content:flex-start; }
+  .flashcard-section { width:100%; max-width:600px; margin:0 auto; padding:0 20px 60px; position:relative; z-index:2; }
+  .flashcard-wrapper { position:relative; height:auto; margin-bottom:24px; }
+  .flashcard { display:none; border-radius:24px; overflow:hidden; box-shadow:0 12px 48px rgba(233,30,140,0.18); flex-direction:column; background:#fff; }
+  .flashcard.active { display:flex; }
+
+  .card-photo-frame {
+    width:100%;
+    aspect-ratio: 549 / 192;
+    background: linear-gradient(135deg,var(--sakura-light),var(--sakura-pink));
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .card-photo { width:100%; height:100%; object-fit:contain; display:block; transform-origin:center center; }
+  @keyframes photo-zoom { 0%{transform:scale(1)} 100%{transform:scale(1.03)} }
+
+  .card-photo-placeholder { width:100%; height:100%; background:linear-gradient(135deg,var(--sakura-light),var(--sakura-pink)); display:flex; align-items:center; justify-content:center; font-size:48px; }
+  .card-body { padding:20px 24px; flex:1; display:flex; flex-direction:column; justify-content:center; }
+  .card-song { font-family:'Playfair Display',serif; font-size:1.1rem; color:var(--sakura-deep); margin-bottom:4px; }
+  .card-lyrics { font-size:0.9rem; color:var(--text-mid); line-height:1.7; font-style:italic; }
+  .audio-progress-wrap { margin-top:12px; background:var(--sakura-light); border-radius:10px; height:4px; overflow:hidden; }
+  .audio-progress-bar { height:100%; background:linear-gradient(90deg,var(--sakura-pink),var(--sakura-deep)); border-radius:10px; width:0%; transition:width 0.5s linear; }
+  .card-playing { display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.8rem; color:var(--sakura-pink); }
+  .music-bars { display:flex; align-items:flex-end; gap:2px; height:14px; }
+  .bar { width:3px; background:var(--sakura-pink); border-radius:2px; animation:musicbar 0.8s ease infinite; }
+  .bar:nth-child(1){animation-delay:0s;height:6px} .bar:nth-child(2){animation-delay:0.15s;height:12px} .bar:nth-child(3){animation-delay:0.3s;height:8px} .bar:nth-child(4){animation-delay:0.45s;height:14px}
+  @keyframes musicbar { 0%,100%{transform:scaleY(0.5)} 50%{transform:scaleY(1.4)} }
+  .flashcard-controls { display:flex; justify-content:center; align-items:center; gap:20px; }
+  .card-counter { font-size:0.9rem; color:var(--text-mid); min-width:60px; text-align:center; }
+  .progress-dots { display:flex; justify-content:center; gap:8px; margin-bottom:20px; }
+  .progress-dot { width:8px; height:8px; border-radius:50%; background:var(--sakura-light); border:1.5px solid var(--sakura-pink); transition:background 0.3s; }
+  .progress-dot.done { background:var(--sakura-pink); }
+
+  #page-confession { align-items:center; justify-content:center; text-align:center; padding:40px 20px; }
+  .envelope-wrap { display:flex; flex-direction:column; align-items:center; width:100%; max-width:580px; position:relative; z-index:2; }
+  .envelope-hint { font-size:0.9rem; color:var(--text-mid); margin-bottom:20px; animation:pulse-hint 2s ease-in-out infinite; }
+  @keyframes pulse-hint { 0%,100%{opacity:0.5} 50%{opacity:1} }
+  .envelope { width:min(300px,80vw); cursor:none; filter:drop-shadow(0 8px 24px rgba(233,30,140,0.28)); transition:transform 0.3s ease; perspective:800px; }
+  .envelope:hover { transform:scale(1.05) translateY(-5px); }
+  .env-body { width:100%; background:linear-gradient(160deg,#fff0f5,#fce4ec); border-radius:8px 8px 12px 12px; aspect-ratio:1.6/1; position:relative; border:1.5px solid var(--sakura-pink); overflow:visible; }
+  .env-left { position:absolute; top:0; left:-1px; width:52%; height:100%; background:linear-gradient(135deg,#ffd6e7,#fce4ec); clip-path:polygon(0% 0%,100% 50%,0% 100%); }
+  .env-right { position:absolute; top:0; right:-1px; width:52%; height:100%; background:linear-gradient(225deg,#ffd6e7,#fce4ec); clip-path:polygon(100% 0%,0% 50%,100% 100%); }
+  .env-bottom { position:absolute; bottom:-1px; left:-1px; right:-1px; height:55%; background:linear-gradient(175deg,#fce4ec,#f8bbd0); clip-path:polygon(0% 100%,50% 0%,100% 100%); }
+  .env-flap { position:absolute; top:-1px; left:-1px; right:-1px; height:55%; background:linear-gradient(160deg,#fce4ec,#f48fb1); clip-path:polygon(0% 0%,100% 0%,50% 100%); transform-origin:top center; transition:transform 0.8s cubic-bezier(0.34,1.1,0.64,1); border:1.5px solid var(--sakura-pink); z-index:2; }
+  .envelope.opened .env-flap { transform:rotateX(180deg); }
+  .env-seal { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:48px; height:48px; background:radial-gradient(circle,#e91e8c,#ad1457); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; box-shadow:0 2px 12px rgba(233,30,140,0.5); z-index:3; transition:opacity 0.4s 0.3s,transform 0.4s 0.3s; }
+  .envelope.opened .env-seal { opacity:0; transform:translate(-50%,-50%) scale(0.3); }
+  .letter-wrap { width:100%; max-height:0; overflow:hidden; transition:max-height 1.5s cubic-bezier(0.4,0,0.2,1); }
+  .letter-wrap.open { max-height:99999px; }
+  .letter-paper { background:#fffaf8; border:1px solid #f8d7e3; border-radius:12px; padding:32px 28px; margin-top:20px; box-shadow:0 8px 32px rgba(233,30,140,0.1); text-align:left; position:relative; }
+  .letter-paper::before { content:''; position:absolute; top:0; left:28px; right:28px; height:2px; background:linear-gradient(90deg,transparent,var(--sakura-pink),transparent); border-radius:2px; }
+  .confession-text { font-family:'Caveat',cursive; font-size:clamp(1.05rem,2.8vw,1.25rem); color:var(--text-dark); line-height:2; margin-bottom:20px; }
+  .confession-text em { color:var(--sakura-deep); font-style:italic; }
+
+  .confession-text br + br { display:none; }
+  .letter-line { display:inline; transition:background 0.3s, padding 0.3s; border-radius:4px; }
+  .confession-text p:hover .letter-line,
+  .confession-text:hover { background:rgba(233,30,140,0.06); border-radius:8px; padding:2px 4px; }
+
+  .confession-sign { font-family:'Caveat',cursive; font-size:1.2rem; color:var(--text-mid); margin-bottom:24px; text-align:right; }
+
+  @keyframes confetti-fall { 0%{opacity:1;transform:translateY(-10px) rotate(0deg)} 100%{opacity:0;transform:translateY(100vh) rotate(720deg)} }
+
+  .petal-divider { text-align:center; font-size:20px; letter-spacing:8px; color:var(--sakura-pink); margin:20px 0; }
+  .page-nav { display:flex; justify-content:center; gap:16px; padding:20px; position:relative; z-index:2; }
+  .fade-up { opacity:0; transform:translateY(30px); transition:all 0.7s ease; }
+  .fade-up.visible { opacity:1; transform:translateY(0); }
+
+  /* ── FINAL PAGE ── */
+  #page-final { position:relative; align-items:center; justify-content:center; text-align:center; min-height:100vh; overflow:hidden; }
+  .final-photo-full {
+    position:absolute; inset:0; width:100%; height:100%;
+    object-fit:cover; opacity:0.5; z-index:1;
+  }
+  .final-photo-placeholder {
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-size:64px; opacity:0.5; background:linear-gradient(135deg,var(--sakura-light),#fff); z-index:1;
+  }
+  .final-text-wrap { position:relative; z-index:2; padding:40px 24px; max-width:600px; }
+  .final-text {
+    font-family:'Caveat',cursive; font-size:clamp(1.3rem,3.6vw,1.9rem);
+    color:var(--text-dark); line-height:1.9;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <div class="loader-name">Elo Pretty</div>
+  
+  <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+</div>
+
+<!-- AURORA -->
+<div class="aurora">
+  <div class="aurora-blob"></div>
+  <div class="aurora-blob"></div>
+  <div class="aurora-blob"></div>
+  <div class="aurora-blob"></div>
+</div>
+
+<!-- FADED LILY BACKGROUND -->
+<div class="lily-bg">
+  <img src="assets/photos/lily.jpeg" alt="" onerror="this.style.display='none'">
+</div>
+
+<!-- NAME BACKGROUND -->
+<div class="name-bg"><div class="name-bg-text">Med</div></div>
+
+<div class="petal-canvas" id="petalCanvas"></div>
+<div class="cursor" id="cursor">🌸</div>
+<div class="sweep-overlay" id="sweepOverlay"></div>
+
+
+
+
+<audio id="bgm" loop>
+  <source src="assets/songs/bgm.mp3" type="audio/mpeg">
+</audio>
+
+
+<div class="nav-dots" id="navDots">
+  <div class="nav-dot active" onclick="goTo('landing')" title="Home"></div>
+  <div class="nav-dot" onclick="goTo('lyrics')" title="Songs"></div>
+  <div class="nav-dot" onclick="goTo('confession')" title="Letter"></div>
+  <div class="nav-dot" onclick="goTo('final')" title="Final"></div>
+</div>
+
+<!-- ═══ PAGE 1 — LANDING ═══ -->
+<div class="page active" id="page-landing">
+  <div class="page-bg">
+    <img src="assets/photos/landing-bg.jpeg" alt="" onerror="this.style.display='none'">
+  </div>
+  <div class="landing-inner fade-up visible">
+    <span class="sakura-icon" id="easterIcon" onclick="easterClick()">🌸</span>
+    <h1><span id="typewriter-name"></span><span class="cursor-blink" id="tw-cursor">|</span><br><span class="name-span">For you sweetie.</span></h1>
+    
+    <p>this is small version of actual site sweetie and that will be way better than this and will be big surprise<br></p><br>
+    <button class="btn btn-primary" onclick="startBGM(); goTo('lyrics')">Next</button>
+  </div>
+</div>
+
+<!-- ═══ PAGE 2 — LYRICS ═══ -->
+<div class="page" id="page-lyrics">
+  <div class="page-bg">
+    <img src="assets/photos/lyrics-bg.jpeg" alt="" onerror="this.style.display='none'">
+  </div>
+  <div class="page-header fade-up">
+    <span class="page-emoji">🎵</span>
+    <h2 class="section-title">Few songs i wanna dedicate in this to <span>you</span></h2>
+    
+  </div>
+  <div class="flashcard-section">
+    <div class="progress-dots" id="progressDots">
+      <div class="progress-dot done"></div><div class="progress-dot"></div><div class="progress-dot"></div>
+    </div>
+    <div class="flashcard-wrapper">
+
+      <div class="flashcard active" id="card-1">
+        <div class="card-photo-frame">
+          <img src="assets/photos/photo1.png" alt="Medha" class="card-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-photo-placeholder" style="display:none">🌸</div>
+        </div>
+        <div class="card-body">
+          <div class="card-song">🎵 अभी न जाओ छोड़ कर</div>
+          <div class="card-lyrics">"अभी न जाओ छोड़ कर के दिल अभी भरा नहीं<br>
+अभी न जाओ छोड़ कर के दिल अभी भरा नहीं<br>
+अभी अभी तो आई हो अभी अभी तो<br>
+अभी अभी तो आई हो बहार बनके छाई हो<br>
+हवा ज़रा महक तो ले नज़र ज़रा बहक तो ले<br>
+ये शाम ढल तो ले ज़रा"<br>
+i really dont want to lose u, i just cant accept i cant</div>
+          <div class="audio-progress-wrap"><div class="audio-progress-bar" id="prog1"></div></div>
+          <div class="card-playing"><div class="music-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>Now playing</div>
+        </div>
+        <audio id="audio1" src="assets/songs/audio1.mp3" loop></audio>
+      </div>
+
+      <div class="flashcard" id="card-2">
+        <div class="card-photo-frame">
+          <img src="assets/photos/photo2.png" alt="Medha" class="card-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-photo-placeholder" style="display:none">🌸</div>
+        </div>
+        <div class="card-body">
+          <div class="card-song">🎵 जब कोई बात बिगड़ जाए</div>
+          <div class="card-lyrics">"जब कोई बात बिगड़ जाए<br>
+जब कोई मुश्क़िल पड़ जाए<br>
+तुम देना साथ मेरा, ओ हमनवा<br>
+ना कोई है, ना कोई था, ज़िंदगी में तुम्हारे सिवा<br>
+तुम देना साथ मेरा, ओ हमनवा<br>
+तुम देना साथ मेरा, ओ हमनवा"<br>
+i really hope i become better and fit these lines for u so u can always see talk to me with ur full eyes and  never had to be alone in any situation</div>
+          <div class="audio-progress-wrap"><div class="audio-progress-bar" id="prog2"></div></div>
+          <div class="card-playing"><div class="music-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>Now playing</div>
+        </div>
+        <audio id="audio2" src="assets/songs/audio2.mp3" loop></audio>
+      </div>
+
+      <div class="flashcard" id="card-3">
+        <div class="card-photo-frame">
+          <img src="assets/photos/photo3.png" alt="Medha" class="card-photo" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="card-photo-placeholder" style="display:none">🌸</div>
+        </div>
+        <div class="card-body">
+          <div class="card-song">🎵 आजा पिया तोहे प्यार दूँ </div>
+          <div class="card-lyrics">"आजा पिया तोहे प्यार दूँ गोरी बैयाँ तोपे वार दूँ<br>
+किसलिए तू इतना उदास सुखे सुखे होंठ अंखियों में प्यास<br>
+किसलिए किसलिए<br>
+ओहो हो<br>
+आजा पिया तोहे प्यार दूँ हो गोरी बैयाँ तोपे वार दूँ<br>
+किसलिए तू इतना उदास सुखे सुखे होंठ अंखियों में प्यास<br>
+किसलिए किसलिए<br>
+हो आजा पिया तोहे प्यार दूँ हो गोरी बैयाँ तोपे वार दूँ"<br>
+ i really wanna give u my everything sweetheart
+</div>
+          <div class="audio-progress-wrap"><div class="audio-progress-bar" id="prog3"></div></div>
+          <div class="card-playing"><div class="music-bars"><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div></div>Now playing</div>
+        </div>
+        <audio id="audio3" src="assets/songs/audio3.mp3" loop></audio>
+      </div>
+
+    </div>
+    <div class="flashcard-controls">
+      <button class="btn btn-ghost" onclick="prevCard()" id="prevBtn" style="padding:10px 24px">← Prev</button>
+      <span class="card-counter" id="cardCounter">1 / 3</span>
+      <button class="btn btn-primary" onclick="nextCard()" id="nextBtn" style="padding:10px 24px">Next →</button>
+    </div>
+    <div class="page-nav" id="lyricsNextPage" style="display:none">
+      <button class="btn btn-primary" onclick="goTo('confession')">Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 3 — CONFESSION ═══ -->
+<div class="page" id="page-confession">
+  <div class="page-bg">
+    <img src="assets/photos/confession-bg.jpeg" alt="" onerror="this.style.display='none'">
+  </div>
+  <div class="envelope-wrap" style="padding:40px 20px;">
+    <h2 class="section-title" style="margin-bottom:8px"> I <span>want to tell you</span></h2>
+
+    <div class="envelope" id="theEnvelope" onclick="openEnvelope()">
+      <div class="env-body">
+        <div class="env-left"></div><div class="env-right"></div>
+        <div class="env-bottom"></div><div class="env-flap"></div>
+        
+      </div>
+    </div>
+    <div class="letter-wrap" id="letterWrap">
+      <div class="letter-paper">
+        <p class="confession-text">
+i wanna say that i hear u med that the one big problem i was ignoring was u couldnt communicate ur feeling with me and we always ran into arguement bcz of me just teliing my side and not understanding what u feeling and trying to say, i am really sorry to make u feel like that medha i really feel sorry i do understand what i did and i do take accountability and promise u to never make u feel like that again ever cuz i understood it now and felt it how shitty it was me to ignore that and keep trying again to be normal without fixing anything. well i do wanna tell u how i did those mistakes so u do have context abt when i did mistake. i will wrap up it in short ,in whole june after exam i expected i could take rest and have my breaths but i never got to mera environment hi change hogya unexpectedly pura by linux,and forcing me to be in another rat race(coding) and my family were trying to control me and my schedule so they can have their life easier. but everytime i apologised to u saying i wont repeat those mistake was me not actually recognizing how i was ignoring this root problem (the problem i am talking abt in start) and focusing on minor problem.this was my side but now i hear u out med and yeah my parents still trying to take control of schedule and i'll do my best to keep u updated everytime and its getting better like i m taking control of my day after i took admission so yeah we really do have time together . Also i do recognize how less i was there for u even being online. i want to make it right i dont want u to feel shitty for my stuff med and imma do better stuff like doing more convo talking more abt stuff i've kind of vision but please do tell me guide me how u want stuff cuz i really want to do all long forever run please do guide me m happy to be guided and will never let it go waste i want to learn u more and know u more and make u feel more better in all ways u want. i always see these as a markable moment of this long run.
+so please m happy to hear what u want from me so u can feel better i'll definitely remember it and do it for u also do tell the things u like abt me so u can always be with the same person u liked sweetheart .and i want to tell i never lost interest in u med i was just feeling ki i m triggering u more and u r hating me for it so i sometime chose to stay quiet but do tell me whatever makes u feel like i m not being the one u liked . just really just ask me whatever u want from me cuz all i want is you to be happy never be this sad med. i really choose you none other than you all versions of you and all of you. if u ever have doubts just talk abt it to me sweetie, i really want to be with u in all the parts med.<br>
+        </p>
+        <div style="display:flex;justify-content:center;margin-top:16px">
+          <button class="btn btn-primary" onclick="goTo('final')">Atlast</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PAGE 4 — FINAL (full image + text on top) ═══ -->
+<div class="page" id="page-final">
+  <!-- Put your image here: assets/photos/final-photo.jpeg (opacity already set to 0.5 via CSS) -->
+  <img src="assets/photos/final-photo.jpeg" alt="" class="final-photo-full" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+  <div class="final-photo-placeholder" style="display:none">🌸</div>
+  <div class="final-text-wrap fade-up">
+    <!-- Put your text here -->
+    <p class="final-text">
+   I hope u felt better by this theres more to cute thing to say but  site pe itna hi sweetheart and if i missed smtng please talk to me abt it and yeah its small site real one is very big and more cute 
+
+
+    </p>
+  </div>
+</div>
+
+<script>
+// ── LOADER ──
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hide'), 2200);
+});
+
+// ── STARS ──
+(function(){
+  for(let i=0;i<50;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const size=(1+Math.random()*2.5)+'px';
+    s.style.cssText=`width:${size};height:${size};left:${Math.random()*100}vw;top:${Math.random()*100}vh;animation-duration:${2+Math.random()*4}s;animation-delay:${Math.random()*5}s`;
+    document.body.appendChild(s);
+  }
+})();
+
+// ── PETALS ──
+(function(){
+  const canvas=document.getElementById('petalCanvas');
+  const emojis=['🌸','🌸','🌸','🌺','✿'];
+  for(let i=0;i<22;i++){
+    const p=document.createElement('div');
+    p.className='petal';
+    p.textContent=emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.left=Math.random()*100+'vw';
+    p.style.fontSize=(12+Math.random()*14)+'px';
+    p.style.animationDuration=(6+Math.random()*10)+'s';
+    p.style.animationDelay=(Math.random()*12)+'s';
+    p.style.opacity=0.4+Math.random()*0.5;
+    canvas.appendChild(p);
+  }
+})();
+
+// ── CURSOR ──
+const cursor=document.getElementById('cursor');
+document.addEventListener('mousemove',e=>{
+  cursor.style.left=e.clientX+'px';
+  cursor.style.top=e.clientY+'px';
+});
+document.addEventListener('mousedown',()=>cursor.classList.add('clicking'));
+document.addEventListener('mouseup',()=>cursor.classList.remove('clicking'));
+
+// ── CLICK BURST ──
+const burstEmojis=['💗','🌸','✨','💕','🌺','💖'];
+document.addEventListener('click',e=>{
+  for(let i=0;i<6;i++){
+    const el=document.createElement('div');
+    el.className='burst-heart';
+    el.textContent=burstEmojis[Math.floor(Math.random()*burstEmojis.length)];
+    const angle=(Math.random()-0.5)*80;
+    el.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;font-size:${12+Math.random()*10}px;--tx:-50%;--ty:-50%;--dx:${(Math.random()-0.5)*60}px;--dx2:${(Math.random()-0.5)*80}px;animation-delay:${Math.random()*0.15}s`;
+    document.body.appendChild(el);
+    setTimeout(()=>el.remove(),900);
+  }
+});
+
+// ── TYPEWRITER ──
+(function(){
+  const name='Only';
+  const el=document.getElementById('typewriter-name');
+  const cur=document.getElementById('tw-cursor');
+  let i=0;
+  function type(){ if(i<=name.length){ el.textContent=name.slice(0,i); i++; setTimeout(type,160); } else cur.style.display='none'; }
+  setTimeout(type,2400);
+})();
+
+// ── EASTER EGG ──
+let easterCount=0, easterTimer=null;
+function easterClick(){
+  easterCount++;
+  clearTimeout(easterTimer);
+  easterTimer=setTimeout(()=>easterCount=0,2000);
+  if(easterCount>=3){
+    easterCount=0;
+    const popup=document.getElementById('easterPopup');
+    popup.classList.add('show');
+    setTimeout(()=>popup.classList.remove('show'),3500);
+  }
+}
+
+
+const bgm = document.getElementById("bgm");
+
+function startBGM(){
+  if(!bgm) return;
+  bgm.volume = 0.3;
+  bgm.play().catch(()=>{});
+}
+
+// ── PAGE SWEEP TRANSITION ──
+
+const sweep=document.getElementById('sweepOverlay');
+const pageOrder=['landing','lyrics','confession','final'];
+let currentPage='landing';
+
+function goTo(id){
+  if(id==='lyrics'){
+    if(bgm) bgm.pause();
+  } else {
+    if(bgm) bgm.play().catch(()=>{});
+  }
+  document.querySelectorAll('audio').forEach(a=>{a.pause();a.currentTime=0;});
+  if(currentPage==='confession'){
+    const env=document.getElementById('theEnvelope');
+    env.classList.remove('opened');
+    document.getElementById('letterWrap').classList.remove('open');
+  }
+  // sweep in
+  sweep.classList.remove('sweep-out');
+  sweep.classList.add('sweeping');
+  setTimeout(()=>{
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+id).classList.add('active');
+    currentPage=id;
+    const dots=document.querySelectorAll('.nav-dot');
+    pageOrder.forEach((name,i)=>dots[i].classList.toggle('active',name===id));
+    setTimeout(()=>document.querySelectorAll('#page-'+id+' .fade-up').forEach(el=>el.classList.add('visible')),80);
+    if(id==='lyrics') setTimeout(()=>playAudio(currentCard),300);
+    window.scrollTo(0,0);
+    // sweep out
+    sweep.classList.remove('sweeping');
+    sweep.classList.add('sweep-out');
+    setTimeout(()=>sweep.classList.remove('sweep-out'),600);
+  },500);
+}
+
+// ── ENVELOPE ──
+function openEnvelope(){
+  const env=document.getElementById('theEnvelope');
+  if(env.classList.contains('opened'))return;
+  env.classList.add('opened');
+  setTimeout(()=>document.getElementById('letterWrap').classList.add('open'),700);
+}
+
+// ── FLASHCARDS ──
+let currentCard=1; const totalCards=3; let progressInterval=null;
+function playAudio(n){
+  document.querySelectorAll('audio').forEach(a=>{a.pause();a.currentTime=0;});
+  clearInterval(progressInterval);
+  const audio=document.getElementById('audio'+n);
+  if(!audio)return;
+  audio.play().catch(()=>{});
+  progressInterval=setInterval(()=>{
+    if(audio.duration){
+      const bar=document.getElementById('prog'+n);
+      if(bar) bar.style.width=(audio.currentTime/audio.duration*100)+'%';
+    }
+  },500);
+}
+function updateCard(n){
+  document.getElementById('card-'+currentCard).classList.remove('active');
+  document.getElementById('card-'+n).classList.add('active');
+  currentCard=n;
+  document.querySelectorAll('.progress-dot').forEach((d,i)=>d.classList.toggle('done',i<n));
+  document.getElementById('cardCounter').textContent=n+' / '+totalCards;
+  setTimeout(()=>playAudio(n),100);
+  document.getElementById('lyricsNextPage').style.display=n===totalCards?'flex':'none';
+  document.getElementById('nextBtn').style.display=n===totalCards?'none':'';
+  document.getElementById('prevBtn').style.display=n===1?'none':'';
+}
+function nextCard(){if(currentCard<totalCards)updateCard(currentCard+1);}
+function prevCard(){if(currentCard>1)updateCard(currentCard-1);}
+document.getElementById('prevBtn').style.display='none';
+
+// ── CONFETTI ──
+function launchConfetti(){
+  const pieces=['🌸','💗','✨','🌺','💕','⭐','🎀','💖'];
+  for(let i=0;i<50;i++){
+    setTimeout(()=>{
+      const el=document.createElement('div');
+      el.className='confetti-piece';
+      el.textContent=pieces[Math.floor(Math.random()*pieces.length)];
+      el.style.left=Math.random()*100+'vw';
+      el.style.top='-30px';
+      el.style.fontSize=(14+Math.random()*16)+'px';
+      el.style.animationDuration=(2.5+Math.random()*2)+'s';
+      document.body.appendChild(el);
+      setTimeout(()=>el.remove(),5000);
+    },i*55);
+  }
+}
+</script>
+</body>
+</html>
